@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, create_model
-from typing import Annotated, Dict, Type, Any
+from typing import Annotated, Dict, Type, Any, List
 from fastapi import FastAPI, Depends, Header, Path, HTTPException, status
 from datetime import date
 
@@ -55,6 +55,32 @@ async def crear_producto_dinamico(
         "producto": validar_producto.model_dump()
     }
 
+PRODUCTO_DATABASE = {
+    101: {"categoria_id": 1, "sku": "DELL-XPS-15", "precio": 1899.99, "atributos": {"tipo_cpu": "Intel i9", "ram_gb": 32}},
+    202: {"categoria_id": 2, "sku": "PLAIN-WHITE-T", "precio": 15.50, "atributos": {"color": "Blanco", "tamaño": "L"}},
+    303: {"categoria_id": 3, "sku": "CNC-MILL-01", "precio": 75000.00, "atributos": {"voltaje": 220, "warranty_expira_en": "2027-12-31"}}
+}
+
+@app.get("/productos/{producto_id}")
+async def get_producto(producto_id):
+    data_producto = PRODUCTO_DATABASE[int(producto_id)]
+    if not data_producto:
+        raise HTTPException(status_code=404, detail="Producto no existe")
+    categoria_id = data_producto["categoria_id"]
+    ResponseModel = get_modelo_producto_para_categoria(categoria_id)
+    response_data = {
+        "sku": data_producto["sku"],
+        "precio": data_producto["precio"],
+        **data_producto["atributos"]
+    }
+    try:
+        return ResponseModel(**response_data)
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=f"{error}")
+    
+@app.get("/productos", response_model=List[Dict[str, Any]])
+async def get_todos_productos():
+    return list(PRODUCTO_DATABASE.values())
 
 
 
