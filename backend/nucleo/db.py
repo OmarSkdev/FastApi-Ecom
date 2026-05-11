@@ -11,3 +11,13 @@ AsyncSessionFabrica = sessionmaker(
     class_=AsyncSession,
     expire_on_commit=False
 )
+
+async def get_sesion():
+    async with AsyncSessionFabrica() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+        finally:
+            await session.close()
