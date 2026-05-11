@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, create_model
-from typing import Annotated, Dict, Type, Any, List
+from typing import Annotated, Dict, Type, Any, List, Literal
 from fastapi import FastAPI, Depends, Header, Path, HTTPException, status
 from datetime import date
 
@@ -10,7 +10,7 @@ CATEGORIA_DEFINICIONES = {
     1: {"nombre": "laptop",
         "fields": {"tipo_cpu": (str, ...), "ram_gb": (int, ...)}},
     2: {"nombre": "T-Shirt",
-        "fields": {"color": (str, ...), "talla": (str, "M")}},
+        "fields": {"color": (str, ...), "talla": (Literal["S","M","L","XL"], ...)}},
     3: {"nombre": "Equipo",
         "fields": {"voltaje": (int, 220), "expira_garantia": (date, ...)}}
 }
