@@ -1,44 +1,63 @@
-from pydantic import BaseModel, Field
-from typing import Annotated
+from pydantic import BaseModel, Field, create_model
+from typing import Annotated, Dict, Type, Any
 from fastapi import FastAPI, Depends, Header, Path, HTTPException, status
+from datetime import date
 
 app = FastAPI()
 
+# en una APP REAL , esto llega de tu BD
+CATEGORIA_DEFINICIONES = {
+    1: {"nombre": "laptop",
+        "fields": {"tipo_cpu": (str, ...), "ram_gb": (int, ...)}},
+    2: {"nombre": "T-Shirt",
+        "fields": {"color": (str, ...), "talla": (str, "M")}},
+    3: {"nombre": "Equipo",
+        "fields": {"voltaje": (int, 220), "expira_garantia": (date, ...)}}
+}
 
-async def get_db_sesion():
-    print("DB sesion > start")
-    sesion = {"data": {1: {"nombre": "item 1"}, 2: {"nombre": "item 2"} }}
+
+# crear metodo que permita generar un modelo dinámico
+def get_modelo_producto_para_categoria(categoria_id: int) -> Type[BaseModel]:
+    #Dependencias: Crear MODELO DINAMICO EN PYDANTIC basado en la Categoría
+    categoria = CATEGORIA_DEFINICIONES.get(categoria_id)
+    if not categoria:
+        raise HTTPException(status_code=404, detail=f"Categoría Producto {categoria_id} no encontrada")
+    
+    # Campos Base comun en todos los Productos
+    base_fields = {
+        'sku': (str, ...),
+        'precio': (float, Field(..., gt=0))
+    }
+
+    # Agregar campos específicos categorias
+    todo_fields = {**base_fields, **categoria["fields"]}
+
+    # Uso create_model para construir la clase
+    ModeloProducto = create_model(
+        f'Modelo{categoria["nombre"]}Dinámico',
+        **todo_fields
+    )
+    return ModeloProducto
+
+# post request
+@app.post("/productos/{categoria_id}")
+async def crear_producto_dinamico(
+        categoria_id: int,
+        request_body: Dict[str, Any]
+):
+    Modelo = get_modelo_producto_para_categoria(categoria_id)
     try:
-        yield(sesion)
-    finally:
-        print("DB sesion < cerrada")
+        validar_producto = Modelo(**request_body)
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=error)
+    return {
+        "mensaje": "Producto creado",
+        "producto": validar_producto.model_dump()
+    }
 
-DB_sesion = Annotated[dict, Depends(get_db_sesion)]
 
-async def get_usuario(token: Annotated[str| None, Header()]=None):
-    print("Verificando Auth...")
-    usuario = {"nombreusuario": "test_usuario"}
-    return usuario
 
-CurrentUsuario = Annotated[dict, Depends(get_usuario)]
 
-class CrearItem(BaseModel):
-    nombre: str
-    precio: float | None = None
-
-@app.post("/item")
-async def crear_item(item: CrearItem, db: DB_sesion, usuario: CurrentUsuario):
-    print(f"Usuario {usuario['nombreusuario']} creando el item")
-    nuevo_id = max(db["data"].keys() or [0] + 1)
-    db["data"][nuevo_id] = item.model_dump()
-    return {"id": nuevo_id, **item.model_dump()}
-
-@app.get("/item/{item_id}")
-async def leer_item(item_id: Annotated[int, Path(ge=1)], db: DB_sesion):
-    print("Leer items")
-    if item_id not in db["data"]:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item no está presente")
-    return{"id": item_id, **db["data"][item_id]}
 
 
 
