@@ -27,7 +27,7 @@ class ProductoBase(SQLModel):
     precio: float
 
 class CrearProducto(ProductoBase):
-    producto_id: int
+    categoria_id: int
 
 class ListarProducto(ProductoBase):
     id: int
