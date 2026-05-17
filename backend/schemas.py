@@ -1,14 +1,25 @@
 from typing import List, Optional
 from sqlmodel import SQLModel
 
+class UsuarioBase(SQLModel):
+    nombreusuario: str
+    rol: str = "cliente"
+
+class CrearUsuario(UsuarioBase):
+    password: str
+
+class ListarUsuario(UsuarioBase):
+    id: int
+
 class CategoriaBase(SQLModel):
-    pass 
+    nombre: str
+    
 
 class CrearCategoria(CategoriaBase):
     pass 
 
 class ListarCategoria(CategoriaBase):
-    pass
+    id: int
 
 class BaseUsuario(SQLModel):
     pass 
@@ -33,3 +44,16 @@ class ListarProducto(ProductoBase):
     id: int
     categoria: ListarCategoria
     revision: List[ListarRevision] = []
+
+class RevisionBase(SQLModel):
+    texto: str
+    calificacion: int
+
+class CrearRevision(RevisionBase):
+    producto_id: int
+
+class ListarRevision(RevisionBase):
+    id: int
+    usuario: ListarUsuario
+    
+    

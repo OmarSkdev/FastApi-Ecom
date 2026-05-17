@@ -16,6 +16,7 @@ async def crear_nuevo_producto(
     sesion: AsyncSession = Depends(get_sesion)
 ):
     nuevo_producto = await crud_producto.crear_producto(data_producto=data_producto, sesion=sesion)
+    return nuevo_producto
 
 @router.get("/", response_model=List[ListarProducto])
 async def get_todo_producto(
