@@ -9,7 +9,7 @@ app.include_router(producto.router, prefix="/api/v1/productos", tags=["Productos
 # app.include_router(revision.router, prefix="/api/v1/revisiones", tags=["Revisiones"])
 # app.include_router(usuario.router, prefix="/api/v1/usuarios", tags=["Usuarios"])
 
-orgins = [
+origins = [
 
     "http://localhost:8000",    
     "http://localhost:5173",
@@ -18,7 +18,7 @@ orgins = [
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=orgins,
+    allow_origins=origins,
     allow_methods=["*"],
     allow_headers=["*"],    
 )

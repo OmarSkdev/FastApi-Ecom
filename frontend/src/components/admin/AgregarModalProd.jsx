@@ -9,7 +9,7 @@ function AgregarModalProd({ onCerrarModal, onAbrirModal, onExito }) {
     nombre: "",
     descripcion: "",
     precio: "",
-    categoriaId: ""
+    categoria_id: ""
   });
 
   useEffect(() => {
@@ -21,7 +21,7 @@ function AgregarModalProd({ onCerrarModal, onAbrirModal, onExito }) {
                 if (categorias.data.length > 0) {
                     setDatosProducto(prevDatos => ({
                         ...prevDatos,
-                        categoriaId: categorias.data[0].id
+                        categoria_id: categorias.data[0].id
                     }));
                 }
             } catch (error) {
@@ -48,7 +48,8 @@ const handleEnviar = async (e) => {
     try {
         await ProductoApi.crearProducto({
             ...datosProducto,
-            precio: parseFloat(datosProducto.precio)                
+            precio: parseFloat(datosProducto.precio),  
+            categoria_id: parseInt(datosProducto.categoria_id, 10)              
         }
         );
         alert("Producto agregado exitosamente");
@@ -66,7 +67,7 @@ return (
         
         <h2>Agregar Producto</h2>
         <form onSubmit={handleEnviar}>
-            <select name="categoriaId" value={datosProducto.categoriaId} onChange={handleChange} required>
+            <select name="categoria_id" value={datosProducto.categoria_id} onChange={handleChange} required>
                 <option value="" disabled>Seleccione una categoría</option>
                 {categorias.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.nombre}</option>

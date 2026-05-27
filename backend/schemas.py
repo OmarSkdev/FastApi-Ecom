@@ -11,6 +11,8 @@ class CrearUsuario(UsuarioBase):
 class ListarUsuario(UsuarioBase):
     id: int
 
+
+# Categoria
 class CategoriaBase(SQLModel):
     nombre: str
     
@@ -21,17 +23,19 @@ class CrearCategoria(CategoriaBase):
 class ListarCategoria(CategoriaBase):
     id: int
 
-class BaseUsuario(SQLModel):
-    pass 
 
-class BaseRevision(SQLModel):
-    pass 
+# --- REVISION (Pasada arriba para que ListarProducto la reconozca) ---
+class RevisionBase(SQLModel):
+    texto: str
+    calificacion: int
 
-class ListarRevision(BaseRevision):
-    pass 
+class CrearRevision(RevisionBase):
+    producto_id: int
 
-
-
+class ListarRevision(RevisionBase):
+    id: int
+    usuario: ListarUsuario
+    
 class ProductoBase(SQLModel):
     nombre: str
     descripcion: str
@@ -45,12 +49,9 @@ class ListarProducto(ProductoBase):
     categoria: ListarCategoria
     revision: List[ListarRevision] = []
 
-class RevisionBase(SQLModel):
-    texto: str
-    calificacion: int
 
-class CrearRevision(RevisionBase):
-    producto_id: int
+
+
 
 class ListarRevision(RevisionBase):
     id: int
