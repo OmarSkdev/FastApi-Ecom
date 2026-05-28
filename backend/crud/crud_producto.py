@@ -31,3 +31,10 @@ async def get_producto_por_id(producto_id: int, sesion: AsyncSession)-> Producto
             options(selectinload(Producto.categoria))
     resultado = await sesion.exec(declaracion)
     return resultado.one_or_none()
+
+async def get_productos_por_categoria(categoria_id: int, sesion: AsyncSession) -> List[Producto]:
+    declaracion = select(Producto).where(Producto.categoria_id == categoria_id).\
+        options(selectinload(Producto.revision)).\
+            options(selectinload(Producto.categoria))
+    resultado = await sesion.exec(declaracion)
+    return resultado.all()

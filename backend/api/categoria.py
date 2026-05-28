@@ -2,7 +2,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel.ext.asyncio.session import AsyncSession
 from crud import crud_categoria 
-from schemas import CrearCategoria, ListarCategoria
+from schemas import CrearCategoria, ListarCategoria, ListarProducto
 from nucleo.db import get_sesion
 
 router = APIRouter()
@@ -32,3 +32,11 @@ async def obtener_detalles_categoria(
     if not categoria:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Categoría no encontrada")
     return categoria
+
+@router.get("/{categoria_id}/productos", response_model=List[ListarProducto])
+async def obtener_productos_por_categoria(
+    categoria_id: int,
+    sesion: AsyncSession = Depends(get_sesion)
+):
+    productos = await crud_categoria.obtener_productos_por_categoria(categoria_id=categoria_id, sesion=sesion)
+    return productos
