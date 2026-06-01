@@ -38,3 +38,9 @@ async def get_productos_por_categoria(categoria_id: int, sesion: AsyncSession) -
             options(selectinload(Producto.categoria))
     resultado = await sesion.exec(declaracion)
     return resultado.all()
+
+async def get_productos_paginados(skip: int, limit: int, sesion: AsyncSession) -> List[Producto]:
+    declaracion = select(Producto).options(selectinload(Producto.revision)).\
+        options(selectinload(Producto.categoria)).offset(skip).limit(limit)
+    resultado = await sesion.exec(declaracion)
+    return resultado.all()

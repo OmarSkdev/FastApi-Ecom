@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from nucleo.db import get_sesion
@@ -24,6 +24,16 @@ async def get_todo_producto(
 ):
     productos = await crud_producto.get_todo_productos(sesion=sesion)
     return productos
+
+@router.get("/paginacion", response_model=List[ListarProducto])
+async def get_productos_paginados(
+    skip: int = Query(0, ge=0, description="Número de productos a omitir para la paginación"),
+    limit: int = Query(10, gt=0, le=100, description="Número máximo de productos a retornar"),
+        sesion: AsyncSession = Depends(get_sesion) ):
+        productos = await crud_producto.get_productos_paginados(
+                    skip=skip, limit=limit, sesion=sesion)
+        return productos    
+    
 
 @router.get("/{producto_id}", response_model=ListarProducto)
 async def get_detalles_producto(
