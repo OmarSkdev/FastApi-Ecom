@@ -16,7 +16,7 @@ SECRET_KEY = config("SECRET_KEY")
 ALGORITHM = config("ALGORITHM")
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-outh2_scheme = OAuth2PasswordBearer(tokenUrl="/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/token")
 
 def crear_acceso_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
@@ -29,7 +29,7 @@ def crear_acceso_token(data: dict, expires_delta: Optional[timedelta] = None):
     return encoded_jwt
 
 async def obtener_usuario_actual(
-        token: Annotated[str, Depends(outh2_scheme)],
+        token: Annotated[str, Depends(oauth2_scheme)],
         sesion: Annotated[Session, Depends(get_sesion)]
 ):
     credentials_exception = HTTPException(
@@ -44,7 +44,7 @@ async def obtener_usuario_actual(
             raise credentials_exception
     except JWTError:
         raise credentials_exception
-    usuario = await obtener_usuario_por_nombre(sesion, nombreusuario)
+    usuario = await obtener_usuario_por_nombreusuario(nombreusuario=nombreusuario, sesion=sesion)
     
     if usuario is None:
         raise credentials_exception
