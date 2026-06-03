@@ -1,12 +1,16 @@
-from typing import List
+from typing import List, Annotated
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from nucleo.db import get_sesion
 from crud import crud_producto
 from schemas import CrearProducto, ListarProducto
+from nucleo.auth import obtener_usuario_actual
+from model.models import Usuario
 
 router = APIRouter()
+
+
 
 @router.post("/", status_code=status.HTTP_201_CREATED,
              response_model=ListarProducto)
@@ -20,7 +24,9 @@ async def crear_nuevo_producto(
 
 @router.get("/", response_model=List[ListarProducto])
 async def get_todo_producto(
-    sesion: AsyncSession = Depends(get_sesion)
+    sesion: AsyncSession = Depends(get_sesion),
+    *,
+    _: Annotated[str, Depends(obtener_usuario_actual)]
 ):
     productos = await crud_producto.get_todo_productos(sesion=sesion)
     return productos
