@@ -19,12 +19,6 @@ async def validar_exepcion_handler(request: Request, exc: RequestValidationError
 
 app.add_exception_handler(RequestValidationError, validar_exepcion_handler)
 
-
-app.include_router(categoria.router, prefix="/api/v1/categorias", tags=["Categorias"])
-app.include_router(producto.router, prefix="/api/v1/productos", tags=["Productos"])
-app.include_router(revision.router, prefix="/api/v1/revisiones", tags=["Revisiones"])
-app.include_router(usuario.router, prefix="/api/v1/usuarios", tags=["Usuarios"])
-
 origins = [
 
     "http://localhost:8000",    
@@ -38,3 +32,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],    
 )
+
+
+app.include_router(categoria.router, prefix="/api/v1/categorias", tags=["Categorias"])
+app.include_router(producto.router, prefix="/api/v1/productos", tags=["Productos"])
+app.include_router(revision.router, prefix="/api/v1/revisiones", tags=["Revisiones"])
+app.include_router(usuario.router, prefix="/api/v1/usuarios", tags=["Usuarios"])
+

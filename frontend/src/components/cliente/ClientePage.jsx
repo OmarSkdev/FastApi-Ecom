@@ -23,6 +23,7 @@ function ClientePage() {
     }, []);
 
     const handleSelectCategoria = async (categoria) => {
+        console.log("Categoría seleccionada:", categoria);
         if (!categoria) {
             const response = await ProductoApi.fetchProductos();
             setProductos(Array.isArray(response.data) ? response.data : []);

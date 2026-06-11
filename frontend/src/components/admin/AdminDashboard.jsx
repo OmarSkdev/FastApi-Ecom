@@ -15,7 +15,7 @@ function AdminDashboard() {
     const actualizarContadores = useCallback(async () => {
         try {
             const respuestaCateg = await CategoriaApi.fetchCategoria();
-            const respuestaProd = await ProductoApi.fetchProductos();            
+            const respuestaProd = await ProductoApi.fetchTodosProductos();            
             setContarCategories(respuestaCateg.data.length);
             setContarProductos(respuestaProd.data.length);
         } catch (error) {

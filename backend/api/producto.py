@@ -23,7 +23,7 @@ async def crear_nuevo_producto(
     nuevo_producto = await crud_producto.crear_producto(data_producto=data_producto, sesion=sesion)
     return nuevo_producto
 
-@router.get("/", response_model=List[ListarProducto], dependencies=[Depends(es_admin())])
+@router.get("/", response_model=List[ListarProducto], dependencies=[Depends(es_admin)])
 async def get_todo_producto(
     sesion: AsyncSession = Depends(get_sesion),
     *,

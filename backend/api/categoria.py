@@ -1,7 +1,7 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel.ext.asyncio.session import AsyncSession
-from crud import crud_categoria 
+from crud import crud_categoria, crud_producto
 from schemas import CrearCategoria, ListarCategoria, ListarProducto
 from nucleo.db import get_sesion
 
@@ -38,5 +38,5 @@ async def obtener_productos_por_categoria(
     categoria_id: int,
     sesion: AsyncSession = Depends(get_sesion)
 ):
-    productos = await crud_categoria.obtener_productos_por_categoria(categoria_id=categoria_id, sesion=sesion)
+    productos = await crud_producto.obtener_productos_por_categoria(categoria_id=categoria_id, sesion=sesion)
     return productos
