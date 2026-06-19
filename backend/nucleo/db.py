@@ -1,10 +1,11 @@
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.orm import sessionmaker
-from .config import settings
+from .config import get_settings
 
 
-engine = create_async_engine(settings.URL_BASEDATOS, echo=True)
+
+engine = create_async_engine(get_settings().URL_BASEDATOS, echo=True)
 
 AsyncSessionFabrica = sessionmaker(
     engine,
