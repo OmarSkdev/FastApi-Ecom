@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Request, status
-from api import categoria, producto, revision, usuario, weather, basic_background
+from api import categoria, producto, revision, usuario, weather, basic_background, background_status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -42,4 +42,5 @@ app.include_router(revision.router, prefix="/api/v1/revisiones", tags=["Revision
 app.include_router(usuario.router, prefix="/api/v1/usuarios", tags=["Usuarios"])
 app.include_router(weather.router, prefix="/api/v1/weather", tags=["Weather"])
 app.include_router(basic_background.router, prefix="/api/v1/background", tags=["Background Tasks"])
+app.include_router(background_status.router, prefix="/api/v1/estado_ordenes", tags=["Estado de Ordenes"])
 

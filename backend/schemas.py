@@ -56,5 +56,17 @@ class ListarProducto(ProductoBase):
 class ListarRevision(RevisionBase):
     id: int
     usuario: ListarUsuario
+
+class CrearOrden(SQLModel):
+    nombre_cliente: str
+    item: str
+
+class RespuestaOrden(SQLModel):
+    id: int
+    nombre_cliente: str
+    item: str
+    estado: str
     
-    
+    class Config:
+        # orm_mode = True
+        from_attributes = True
